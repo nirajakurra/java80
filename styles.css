@@ -6,7 +6,7 @@
 
 html,
 html[data-theme="light"] {
-  color-scheme: light;
+  color-scheme: only light;
   /* Rich pastel lavender-blue backdrop so bright white clay cards POP! */
   --bg: #d9d6f4;
   --bg-grad:
@@ -137,7 +137,7 @@ html[data-theme="light"] {
 
 /* ===== Dark Claymorphism (Plush Deep Velvet 3D Clay!) ===== */
 html[data-theme="dark"] {
-  color-scheme: dark;
+  color-scheme: only dark;
   --bg: #141224;
   --bg-grad:
     radial-gradient(circle at 10% 8%, #2e2454 0%, transparent 46%),
@@ -646,10 +646,10 @@ kbd { font-family: var(--font-mono); font-size: 0.63rem; padding: 1px 5px; borde
 .main-content { flex: 1; min-width: 0; padding: 0 2px 72px; }
 
 @keyframes clayPop {
-  from { opacity: 0; transform: translateY(10px) scale(0.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { transform: translateY(7px) scale(0.994); }
+  to { transform: translateY(0) scale(1); }
 }
-.page-animate { animation: clayPop 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.page-animate { animation: clayPop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
 /* Sleek, Standard-Sized Top Bar: Prev/Next + Listen + Mark as Learned */
 .page-top-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
@@ -1175,6 +1175,15 @@ pre.output-block { margin: 0; background: var(--clay-mint-bg); color: var(--clay
 .tts-voice-opt:hover { background: var(--surface-alt); color: var(--text); }
 .tts-voice-opt.active { background: var(--clay-primary); color: #fff; }
 .tts-voice-opt small { font-family: var(--font-mono); font-size: 0.64rem; opacity: 0.75; flex-shrink: 0; }
+.tts-voice-note {
+  font-size: 0.67rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border-radius: 9px;
+  padding: 6px 8px;
+  margin-top: 2px;
+}
 
 .tts-time {
   flex-shrink: 0;

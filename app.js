@@ -263,18 +263,41 @@
     return `${m}:${String(s).padStart(2, '0')}`;
   }
 
-  function seekToChunk(newIdx, resumeIfPaused) {
-    if (!tts.chunks.length) return;
-    const clamped = Math.max(0, Math.min(tts.chunks.length - 1, newIdx));
+  let ttsRestartTimer = null;
+  function restartSpeechChunk(delayMs = 75) {
+    if (ttsRestartTimer) {
+      clearTimeout(ttsRestartTimer);
+      ttsRestartTimer = null;
+    }
+    const restartIdx = tts.index;
     tts.runId++;
+    const myRunId = tts.runId;
     if (ttsSupported) {
       try { window.speechSynthesis.cancel(); } catch (_) {}
     }
+    tts.index = restartIdx;
+    // Chrome drops utterances if speak() runs synchronously right after cancel()
+    ttsRestartTimer = setTimeout(() => {
+      ttsRestartTimer = null;
+      if (myRunId === tts.runId && tts.playing && !tts.paused) {
+        speakNextChunk(myRunId);
+      }
+    }, delayMs);
+  }
+
+  function seekToChunk(newIdx, resumeIfPaused) {
+    if (!tts.chunks.length) return;
+    const clamped = Math.max(0, Math.min(tts.chunks.length - 1, newIdx));
     tts.index = clamped;
     if (resumeIfPaused) tts.paused = false;
     tts.playing = true;
     updateTtsPlayerUI();
-    if (!tts.paused) speakNextChunk(tts.runId);
+    if (!tts.paused) restartSpeechChunk(75);
+    else {
+      tts.runId++;
+      if (ttsRestartTimer) { clearTimeout(ttsRestartTimer); ttsRestartTimer = null; }
+      if (ttsSupported) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+    }
   }
 
   function skipBySeconds(deltaSecs) {
@@ -358,11 +381,7 @@
       rateBtn.textContent = `${Number.isInteger(nextRate) ? nextRate.toFixed(1) : nextRate}×`;
       computeChunkTimings();
       if (tts.playing && !tts.paused) {
-        const restartIdx = tts.index;
-        tts.runId++;
-        try { window.speechSynthesis.cancel(); } catch (_) {}
-        tts.index = restartIdx;
-        speakNextChunk(tts.runId);
+        restartSpeechChunk(75);
       } else {
         updateTtsPlayerUI();
       }
@@ -442,7 +461,10 @@
       return;
     }
     const hasIN = englishVoices.some(isIndianEnglishVoice);
-    menu.innerHTML = `<div class="tts-voice-menu-title">${hasIN ? 'English Voices (Indian English first)' : 'English Voices Only (no Hindi)'}</div>` +
+    const noteHtml = hasIN
+      ? ''
+      : `<div class="tts-voice-note">No Indian English (en-IN) voice is installed on this OS — showing English-only voices (no Hindi). Open in Microsoft Edge, Android Chrome, or macOS Safari for a built-in Indian English speaker.</div>`;
+    menu.innerHTML = `<div class="tts-voice-menu-title">${hasIN ? 'Indian English &amp; English Voices' : 'English Voices Only (no Hindi)'}</div>` +
       englishVoices.map((v) => {
         const isIN = isIndianEnglishVoice(v);
         const active = v.voiceURI === tts.voiceURI;
@@ -450,19 +472,21 @@
           <span>${isIN ? '🇮🇳 ' : ''}${esc(v.name)}</span>
           <small>${esc(v.lang)}</small>
         </button>`;
-      }).join('');
+      }).join('') + noteHtml;
     menu.querySelectorAll('.tts-voice-opt').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
         tts.voiceURI = btn.getAttribute('data-uri');
         try { localStorage.setItem(STORAGE_VOICE, tts.voiceURI); } catch (_) {}
         menu.hidden = true;
         populateVoices();
         if (tts.playing && !tts.paused) {
-          const restartIdx = tts.index;
-          tts.runId++;
-          try { window.speechSynthesis.cancel(); } catch (_) {}
-          tts.index = restartIdx;
-          speakNextChunk(tts.runId);
+          restartSpeechChunk(75);
+        } else if (tts.playing && tts.paused) {
+          // Clicking a voice while paused resumes previewing in the chosen voice cleanly
+          tts.paused = false;
+          updateTtsPlayerUI();
+          restartSpeechChunk(75);
         }
       });
     });
@@ -861,6 +885,10 @@
   }
 
   function stopSpeech(hideBar) {
+    if (ttsRestartTimer) {
+      clearTimeout(ttsRestartTimer);
+      ttsRestartTimer = null;
+    }
     tts.runId++;
     tts.playing = false;
     tts.paused = false;
@@ -892,7 +920,7 @@
       btn.setAttribute('title', nextLabel);
     });
     const csMeta = document.getElementById('colorSchemeMeta');
-    if (csMeta) csMeta.setAttribute('content', isDark ? 'dark' : 'light');
+    if (csMeta) csMeta.setAttribute('content', isDark ? 'only dark' : 'only light');
     const meta = document.getElementById('themeColorMeta');
     if (meta) meta.setAttribute('content', isDark ? '#141224' : '#d9d6f4');
   }
@@ -905,7 +933,7 @@
     }
     html.classList.add('theme-switching');
     html.setAttribute('data-theme', next);
-    html.style.colorScheme = next;
+    html.style.colorScheme = 'only ' + next;
     updateThemeToggleUI(next);
     void html.offsetHeight; // commit computed variables in one synchronous pass
     themeSwitchTimer = setTimeout(() => {

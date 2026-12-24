@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta id="colorSchemeMeta" name="color-scheme" content="light" />
+  <meta id="colorSchemeMeta" name="color-scheme" content="only light" />
   <meta id="themeColorMeta" name="theme-color" content="#d9d6f4" />
   <title>java.docs — Claymorphism 80-Question Java Exam Guide</title>
   <script>
@@ -12,15 +12,15 @@
         var raw = localStorage.getItem('java80_theme_v4');
         var t = raw === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', t);
-        document.documentElement.style.colorScheme = t;
+        document.documentElement.style.colorScheme = 'only ' + t;
         var cs = document.getElementById('colorSchemeMeta');
-        if (cs) cs.setAttribute('content', t);
+        if (cs) cs.setAttribute('content', 'only ' + t);
         var m = document.getElementById('themeColorMeta');
         if (m) m.setAttribute('content', t === 'dark' ? '#141224' : '#d9d6f4');
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body>
   <!-- Soft glossy floating clay spheres in background -->
@@ -134,6 +134,6 @@
   <script src="data/unit4.js?v=5"></script>
   <script src="data/unit5.js?v=9"></script>
   <script src="data/concepts.js?v=10"></script>
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

@@ -1462,32 +1462,7 @@
       `;
     }
 
-    // Prev / Next nav
     html += `
-      <div class="page-nav">
-        ${prev ? `
-          <a href="#/${prev.unit.id}/q${prev.q.num}" class="page-nav-btn prev">
-            <span class="dir">← Previous (${esc(prev.unit.shortTitle)} Q${prev.q.num})</span>
-            <span class="label">${esc(prev.q.question)}</span>
-          </a>
-        ` : `
-          <a href="#/overview" class="page-nav-btn prev">
-            <span class="dir">← Back to Overview</span>
-            <span class="label">C++ → Java Bridge &amp; 1-Day Plan</span>
-          </a>
-        `}
-        ${next ? `
-          <a href="#/${next.unit.id}/q${next.q.num}" class="page-nav-btn next">
-            <span class="dir">Next (${esc(next.unit.shortTitle)} Q${next.q.num}) →</span>
-            <span class="label">${esc(next.q.question)}</span>
-          </a>
-        ` : `
-          <a href="#/overview" class="page-nav-btn next">
-            <span class="dir">Finished All 80! →</span>
-            <span class="label">Back to Overview &amp; Cheat Sheet</span>
-          </a>
-        `}
-      </div>
       </div>
     `;
 

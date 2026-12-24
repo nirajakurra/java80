@@ -944,19 +944,17 @@
       try { localStorage.setItem(STORAGE_THEME, next); } catch (_) {}
     }
   }
-  const savedTheme = (() => {
-    try { return normalizeTheme(localStorage.getItem(STORAGE_THEME)); } catch (_) { return 'light'; }
-  })();
-  applyTheme(savedTheme, false);
+  // Always open in Light theme first when loading the URL; toggling stays active during the session
+  try {
+    ['java80_theme_v1', 'java80_theme_v2', 'java80_theme_v3', 'java80_theme_v4'].forEach((k) => localStorage.removeItem(k));
+  } catch (_) {}
+  applyTheme('light', false);
   function toggleTheme() {
     const cur = normalizeTheme(document.documentElement.getAttribute('data-theme'));
-    applyTheme(cur === 'dark' ? 'light' : 'dark', true);
+    applyTheme(cur === 'dark' ? 'light' : 'dark', false);
   }
   document.getElementById('themeToggle').addEventListener('click', toggleTheme);
   document.getElementById('themeToggleMobile').addEventListener('click', toggleTheme);
-  window.addEventListener('storage', (e) => {
-    if (e.key === STORAGE_THEME && e.newValue) applyTheme(e.newValue, false);
-  });
 
   // ===== Mobile drawer =====
   function closeDrawer() {

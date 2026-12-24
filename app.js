@@ -206,9 +206,10 @@
   };
   let ttsPlayerEl = null;
   let activeUtterance = null; // pinned so Chrome GC never kills onend mid-speech
-  const STORAGE_VOICE = 'java80_voice_v2'; // v2: English-only voices (clears any saved hi-IN voice)
+  const STORAGE_VOICE = 'java80_voice_v3'; // v3: Indian English + Indian Hindi + English voices
   try {
     localStorage.removeItem('java80_voice_v1');
+    localStorage.removeItem('java80_voice_v2');
     tts.voiceURI = localStorage.getItem(STORAGE_VOICE) || '';
   } catch (_) {}
 
@@ -407,47 +408,51 @@
     return el;
   }
 
-  // Strictly English-only voice filter — NEVER selects or lists Hindi (hi-IN) or non-English voices!
-  const NON_ENGLISH_NAME_RE = /hindi|हिन्दी|hinglish|marathi|gujarati|tamil|telugu|bengali|bangla|kannada|malayalam|punjabi|urdu|sanskrit|odia|assamese|nepali/i;
+  // Allow Indian English (en-IN), Indian Hindi (hi-IN), and English voices (US/UK/etc.)
   const INDIAN_ENGLISH_NAME_RE = /\b(india|indian|heera|ravi|neerja|prabhat|rishi|veena|isha|kajal|aditi|raveena|tara|ananya|kavya)\b/i;
+  const HINDI_VOICE_RE = /hindi|हिन्दी/i;
 
-  function isEnglishVoice(v) {
+  function isIndianHindiVoice(v) {
     if (!v) return false;
     const lang = String(v.lang || '').trim().toLowerCase();
     const name = String(v.name || '').trim();
-    if (!/^en([-_]|$)/.test(lang)) return false;
-    if (NON_ENGLISH_NAME_RE.test(name)) return false;
-    return true;
+    return /^hi([-_]|$)/.test(lang) || HINDI_VOICE_RE.test(name);
   }
 
   function isIndianEnglishVoice(v) {
-    if (!isEnglishVoice(v)) return false;
+    if (!v || isIndianHindiVoice(v)) return false;
     const lang = String(v.lang || '').trim().toLowerCase();
     const name = String(v.name || '').trim();
+    if (!/^en([-_]|$)/.test(lang)) return false;
     return /^en[-_]in\b/.test(lang) || INDIAN_ENGLISH_NAME_RE.test(name);
   }
 
+  function isSupportedVoice(v) {
+    if (!v) return false;
+    const lang = String(v.lang || '').trim().toLowerCase();
+    return /^en([-_]|$)/.test(lang) || isIndianHindiVoice(v);
+  }
+
   function rankVoice(v) {
-    if (!isEnglishVoice(v)) return 99; // Strictly exclude all non-English (incl. Hindi) voices
+    if (isIndianEnglishVoice(v)) return 0; // 1st: Indian English
+    if (isIndianHindiVoice(v)) return 1;   // 2nd: Indian Hindi (Google हिन्दी, etc.)
+    const lang = String(v.lang || '').trim().toLowerCase();
     const name = String(v.name || '').toLowerCase();
-    // 0: Indian English ONLY (highest priority!)
-    if (isIndianEnglishVoice(v)) return 0;
-    // 1: Other English voices (prefer Google/Natural/Neural)
-    if (/google|natural|neural|aria|samantha|daniel|serena|oliver/.test(name)) return 1;
-    // 2: All other English voices
-    return 2;
+    if (/^en([-_]|$)/.test(lang) && /google|natural|neural|aria|samantha|daniel|serena|oliver/.test(name)) return 2;
+    if (/^en([-_]|$)/.test(lang)) return 3;
+    return 99;
   }
 
   function populateVoices() {
     if (!ttsSupported) return;
     const allVoices = window.speechSynthesis.getVoices() || [];
-    const englishVoices = allVoices
-      .filter(isEnglishVoice)
+    const allowedVoices = allVoices
+      .filter(isSupportedVoice)
       .sort((a, b) => rankVoice(a) - rankVoice(b) || a.name.localeCompare(b.name));
 
-    // Drop any saved voice that is missing or not strictly English
-    if (allVoices.length && (!tts.voiceURI || !englishVoices.some((v) => v.voiceURI === tts.voiceURI))) {
-      tts.voiceURI = englishVoices[0] ? englishVoices[0].voiceURI : '';
+    // Keep user's selected voice if valid; otherwise auto-pick best available (Indian English -> Hindi -> English)
+    if (allVoices.length && (!tts.voiceURI || !allowedVoices.some((v) => v.voiceURI === tts.voiceURI))) {
+      tts.voiceURI = allowedVoices[0] ? allowedVoices[0].voiceURI : '';
       try {
         if (tts.voiceURI) localStorage.setItem(STORAGE_VOICE, tts.voiceURI);
         else localStorage.removeItem(STORAGE_VOICE);
@@ -456,23 +461,19 @@
     if (!ttsPlayerEl) return;
     const menu = ttsPlayerEl.querySelector('#ttsVoiceMenu');
     if (!menu) return;
-    if (!englishVoices.length) {
-      menu.innerHTML = `<div class="tts-voice-menu-title">English-Only Voices</div><div class="tts-voice-opt" style="cursor:default;opacity:0.75;"><span>Default English (en-IN)</span><small>en-IN</small></div>`;
+    if (!allowedVoices.length) {
+      menu.innerHTML = `<div class="tts-voice-menu-title">Select Voice</div><div class="tts-voice-opt" style="cursor:default;opacity:0.75;"><span>Default Indian / English</span><small>en-IN</small></div>`;
       return;
     }
-    const hasIN = englishVoices.some(isIndianEnglishVoice);
-    const noteHtml = hasIN
-      ? ''
-      : `<div class="tts-voice-note">No Indian English (en-IN) voice is installed on this OS — showing English-only voices (no Hindi). Open in Microsoft Edge, Android Chrome, or macOS Safari for a built-in Indian English speaker.</div>`;
-    menu.innerHTML = `<div class="tts-voice-menu-title">${hasIN ? 'Indian English &amp; English Voices' : 'English Voices Only (no Hindi)'}</div>` +
-      englishVoices.map((v) => {
-        const isIN = isIndianEnglishVoice(v);
+    menu.innerHTML = `<div class="tts-voice-menu-title">Select Voice (Indian &amp; English)</div>` +
+      allowedVoices.map((v) => {
+        const isIN = isIndianEnglishVoice(v) || isIndianHindiVoice(v);
         const active = v.voiceURI === tts.voiceURI;
         return `<button type="button" class="tts-voice-opt ${active ? 'active' : ''}" data-uri="${esc(v.voiceURI)}">
           <span>${isIN ? '🇮🇳 ' : ''}${esc(v.name)}</span>
           <small>${esc(v.lang)}</small>
         </button>`;
-      }).join('') + noteHtml;
+      }).join('');
     menu.querySelectorAll('.tts-voice-opt').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -779,9 +780,10 @@
     const utt = new SpeechSynthesisUtterance(chunkText);
     activeUtterance = utt; // prevent Chrome GC from dropping onend
     utt.rate = tts.rate;
-    const voices = (window.speechSynthesis.getVoices() || []).filter(isEnglishVoice);
+    const voices = (window.speechSynthesis.getVoices() || []).filter(isSupportedVoice);
     const chosen = voices.find((v) => v.voiceURI === tts.voiceURI)
       || voices.find(isIndianEnglishVoice)
+      || voices.find(isIndianHindiVoice)
       || voices[0];
     if (chosen) {
       utt.voice = chosen;
@@ -921,6 +923,8 @@
     });
     const csMeta = document.getElementById('colorSchemeMeta');
     if (csMeta) csMeta.setAttribute('content', isDark ? 'only dark' : 'only light');
+    const scsMeta = document.querySelector('meta[name="supported-color-schemes"]');
+    if (scsMeta) scsMeta.setAttribute('content', isDark ? 'only dark' : 'only light');
     const meta = document.getElementById('themeColorMeta');
     if (meta) meta.setAttribute('content', isDark ? '#141224' : '#d9d6f4');
   }

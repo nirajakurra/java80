@@ -8,6 +8,7 @@ html,
 html[data-theme="light"],
 body[data-theme="light"] {
   color-scheme: only light;
+  forced-color-adjust: none;
   /* Exact pastel lavender-blue backdrop from approved Light Mode screenshot */
   --bg: #d9d6f4;
   --bg-grad:
@@ -140,6 +141,7 @@ body[data-theme="light"] {
 html[data-theme="dark"],
 body[data-theme="dark"] {
   color-scheme: only dark;
+  forced-color-adjust: none;
   --bg: #141224;
   --bg-grad:
     radial-gradient(circle at 10% 8%, #2e2454 0%, transparent 46%),
@@ -274,6 +276,7 @@ html, body {
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.62;
+  forced-color-adjust: none;
   -webkit-font-smoothing: antialiased;
 }
 html[data-theme="light"], html[data-theme="light"] body { background-color: #d9d6f4 !important; color: #18182b !important; }

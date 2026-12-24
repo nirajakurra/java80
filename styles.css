@@ -107,25 +107,25 @@ body[data-theme="light"] {
   --selection-bg: rgba(108, 86, 236, 0.24);
   --selection-fg: #1b1a30;
 
-  /* Pure light clay code theme — zero dark/black slabs in Light Mode! */
-  --code-bg: #f7f8fc;
-  --code-header: #eceff8;
-  --code-header-text: #3c3a63;
-  --code-border: 1.5px solid rgba(108, 86, 236, 0.12);
-  --code-badge-bg: rgba(108, 86, 236, 0.12);
-  --code-badge-text: #4a35c7;
-  --code-copy-bg: #ffffff;
-  --code-copy-text: #323059;
+  /* Classic dark code editor box in Light Mode (crisp contrast!) */
+  --code-bg: #1e1d33;
+  --code-header: #282644;
+  --code-header-text: #c4c3e0;
+  --code-border: 1.5px solid rgba(40, 38, 68, 0.25);
+  --code-badge-bg: rgba(139, 123, 245, 0.3);
+  --code-badge-text: #ded6ff;
+  --code-copy-bg: rgba(255, 255, 255, 0.14);
+  --code-copy-text: #ffffff;
   --code-copy-hover-bg: #6c56ec;
   --code-copy-hover-text: #ffffff;
-  --code-text: #1b1a30;
-  --code-ln: #8e90b3;
-  --tok-kw: #6d28d9;
-  --tok-type: #047857;
-  --tok-str: #b45309;
-  --tok-num: #be123c;
-  --tok-com: #64748b;
-  --tok-ann: #0369a1;
+  --code-text: #f6f5ff;
+  --code-ln: #7c7aa3;
+  --tok-kw: #c4b5fd;
+  --tok-type: #6ee7b7;
+  --tok-str: #fde68a;
+  --tok-num: #fda4af;
+  --tok-com: #9da0c4;
+  --tok-ann: #7dd3fc;
 
   --sidebar-w: 322px;
   --r-xl: 28px;
@@ -1028,7 +1028,7 @@ tr:last-child td { border-bottom: none; }
   overflow: hidden;
   background: var(--code-bg);
   border: var(--code-border);
-  box-shadow: var(--clay-inset);
+  box-shadow: var(--clay-shadow-sm);
 }
 .code-header {
   display: flex; align-items: center; justify-content: space-between;

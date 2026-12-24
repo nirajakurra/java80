@@ -926,7 +926,11 @@
   }
   function applyTheme(theme, persist = true) {
     const next = normalizeTheme(theme);
+    const isDark = next === 'dark';
+    const bgHex = isDark ? '#141224' : '#d9d6f4';
+    const fgHex = isDark ? '#f6f5ff' : '#18182b';
     const html = document.documentElement;
+    const body = document.body;
     if (themeSwitchTimer) {
       clearTimeout(themeSwitchTimer);
       themeSwitchTimer = null;
@@ -934,8 +938,26 @@
     html.classList.add('theme-switching');
     html.setAttribute('data-theme', next);
     html.style.colorScheme = 'only ' + next;
+    html.style.backgroundColor = bgHex;
+    html.style.color = fgHex;
+    if (body) {
+      body.setAttribute('data-theme', next);
+      body.style.colorScheme = 'only ' + next;
+      body.style.backgroundColor = bgHex;
+      body.style.color = fgHex;
+    }
     updateThemeToggleUI(next);
-    void html.offsetHeight; // commit computed variables in one synchronous pass
+    // Atomic full-viewport tile repaint (prevents mixed black/white GPU tiles in Chrome/WebView!)
+    const scrollY = window.scrollY || 0;
+    if (body && body.style) {
+      const prevVis = body.style.visibility;
+      body.style.visibility = 'hidden';
+      void html.offsetHeight;
+      body.style.visibility = prevVis;
+    } else {
+      void html.offsetHeight;
+    }
+    if (scrollY) window.scrollTo(0, scrollY);
     themeSwitchTimer = setTimeout(() => {
       html.classList.remove('theme-switching');
       themeSwitchTimer = null;

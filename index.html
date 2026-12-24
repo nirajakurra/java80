@@ -16,15 +16,17 @@
       } catch (e) {}
       document.documentElement.setAttribute('data-theme', 'light');
       document.documentElement.style.colorScheme = 'only light';
+      document.documentElement.style.backgroundColor = '#d9d6f4';
+      document.documentElement.style.color = '#18182b';
       var cs = document.getElementById('colorSchemeMeta');
       if (cs) cs.setAttribute('content', 'only light');
       var m = document.getElementById('themeColorMeta');
       if (m) m.setAttribute('content', '#d9d6f4');
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=20" />
 </head>
-<body>
+<body data-theme="light">
   <!-- Soft glossy floating clay spheres in background -->
   <div class="clay-bg" aria-hidden="true">
     <span class="clay-blob blob-1"></span>
@@ -136,6 +138,6 @@
   <script src="data/unit4.js?v=5"></script>
   <script src="data/unit5.js?v=9"></script>
   <script src="data/concepts.js?v=10"></script>
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=22"></script>
 </body>
 </html>
